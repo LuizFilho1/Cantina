@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema de Merenda Escolar</title>
+<meta name="theme-color" content="#1F6F5C">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======================= TELA 1: ESCOLHA DE PAPEL ======================= -->
+<section id="screen-role" class="screen active" aria-label="Escolha do papel do dispositivo">
+  <header class="app-header">
+    <span class="eyebrow">Sistema de Merenda Escolar</span>
+    <h1>Onde este dispositivo será utilizado?</h1>
+  </header>
+  <div class="tray" aria-hidden="true"><span class="p"></span><span class="m"></span><span class="g"></span></div>
+
+  <div class="role-grid">
+    <button class="role-card" id="btn-role-reception" type="button">
+      <span class="glyph" aria-hidden="true">🧾</span>
+      <span class="txt"><strong>Recepção</strong><span>Tela onde o aluno escolhe a quantidade</span></span>
+    </button>
+    <button class="role-card" id="btn-role-kitchen" type="button">
+      <span class="glyph" aria-hidden="true">🍽️</span>
+      <span class="txt"><strong>Cozinha</strong><span>Tela onde o funcionário confirma o atendimento</span></span>
+    </button>
+  </div>
+
+  <div class="wifi-config">
+    <label class="field">
+      <span>Endereço do servidor local (ex.: 192.168.0.42:8080)</span>
+      <input type="text" id="input-server-address" inputmode="text" placeholder="192.168.0.42:8080" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>Código de pareamento (mesmo nos dois dispositivos)</span>
+      <input type="text" id="input-room-code" inputmode="text" placeholder="ex.: cozinha1" autocomplete="off">
+    </label>
+    <p class="field-hint">Os dois dispositivos precisam estar na mesma rede Wi-Fi e usar o mesmo endereço e código. Veja LEIA-ME.md para rodar o servidor.</p>
+  </div>
+</section>
+
+<!-- ======================= TELA 2: CONFIRMAÇÃO ======================= -->
+<section id="screen-confirm" class="screen" aria-label="Confirmação do papel do dispositivo">
+  <header class="app-header">
+    <span class="eyebrow">Confirmar</span>
+    <h1>Confirmar</h1>
+  </header>
+  <div class="confirm-box">
+    <p>Este dispositivo será utilizado na <strong id="confirm-role-name">—</strong>.</p>
+    <div class="confirm-actions">
+      <button class="btn secondary" id="btn-confirm-back" type="button">Voltar</button>
+      <button class="btn" id="btn-confirm-ok" type="button">Confirmar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TELA 3: RECEPÇÃO ======================= -->
+<section id="screen-reception" class="screen" aria-label="Tela da recepção">
+  <header class="app-header">
+    <span class="eyebrow">Sistema de Merenda Escolar</span>
+    <h1>Escolha a quantidade de comida</h1>
+  </header>
+
+  <div id="reception-status" class="status-bar status-bad" role="status" aria-live="polite">
+    <span class="dot"></span><span id="reception-status-text">COZINHA DESCONECTADA</span>
+  </div>
+
+  <div class="choice-grid">
+    <button class="choice-btn pouco" data-choice="POUCO" type="button" disabled>
+      <span>POUCO</span><span class="n">porção pequena</span>
+    </button>
+    <button class="choice-btn medio" data-choice="MEDIO" type="button" disabled>
+      <span>MÉDIO</span><span class="n">porção média</span>
+    </button>
+    <button class="choice-btn muito" data-choice="MUITO" type="button" disabled>
+      <span>MUITO</span><span class="n">porção grande</span>
+    </button>
+  </div>
+  <p class="waiting-note" id="reception-waiting-note"></p>
+
+  <div class="reconnect-banner" id="reconnect-banner">
+    A conexão com a cozinha voltou. Toque para continuar.
+    <br>
+    <button class="btn" id="btn-reconnect" type="button">Reconectar</button>
+  </div>
+</section>
+
+<!-- ======================= TELA 4: COZINHA ======================= -->
+<section id="screen-kitchen" class="screen" aria-label="Tela da cozinha">
+  <header class="app-header">
+    <span class="eyebrow">Sistema de Merenda Escolar</span>
+    <h1>Cozinha</h1>
+  </header>
+
+  <div id="kitchen-status" class="status-bar status-bad" role="status" aria-live="polite">
+    <span class="dot"></span><span id="kitchen-status-text">RECEPÇÃO DESCONECTADA</span>
+  </div>
+
+  <div class="kitchen-stage">
+    <div class="kitchen-card">
+      <div class="kitchen-word" id="kitchen-word">AGUARDANDO</div>
+      <button class="btn-pronto" id="btn-pronto" type="button">PRONTO</button>
+    </div>
+  </div>
+
+  <div class="kitchen-footer">
+    <button class="link-btn" id="btn-open-stats" type="button">Ver estatísticas</button>
+  </div>
+</section>
+
+<!-- ======================= TELA 5: ESTATÍSTICAS ======================= -->
+<section id="screen-stats" class="screen stats-screen" aria-label="Estatísticas">
+  <div class="back-row">
+    <button class="link-btn" id="btn-close-stats" type="button">&larr; Voltar para a cozinha</button>
+  </div>
+  <header class="app-header">
+    <span class="eyebrow">Estatísticas</span>
+    <h1>Estatísticas do dia</h1>
+  </header>
+
+  <div class="stats-section">
+    <h2 id="stats-today-label">Hoje</h2>
+    <div class="stat-rows" id="stats-today-rows"></div>
+  </div>
+
+  <div class="stats-section">
+    <h2>Comparativo do dia</h2>
+    <canvas id="chart-bar" width="600" height="260" role="img" aria-label="Gráfico de barras comparando pouco, médio e muito no dia atual"></canvas>
+  </div>
+
+  <div class="stats-section">
+    <h2>Histórico (últimos 30 dias)</h2>
+    <canvas id="chart-line" width="600" height="260" role="img" aria-label="Gráfico de linha mostrando o total de atendimentos por dia"></canvas>
+    <div class="day-detail" id="day-detail"></div>
+  </div>
+
+  <div class="stats-section">
+    <h2>Resumo geral (últimos 30 dias)</h2>
+    <div class="stat-rows" id="stats-total-rows"></div>
+  </div>
+
+  <div class="stats-section">
+    <h2>Média por dia (somente dias com registros)</h2>
+    <div class="stat-rows" id="stats-avg-rows"></div>
+  </div>
+</section>
+
+<script src="js/storage.js"></script>
+<script src="js/wifi-transport.js"></script>
+<script src="js/reception.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/statistics.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

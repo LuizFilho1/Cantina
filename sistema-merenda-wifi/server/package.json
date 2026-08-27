@@ -1,0 +1,12 @@
+{
+  "name": "merenda-escolar-relay-server",
+  "version": "1.0.0",
+  "description": "Servidor de retransmissão local (sem internet) para o Sistema de Merenda Escolar.",
+  "main": "relay-server.js",
+  "scripts": {
+    "start": "node relay-server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
